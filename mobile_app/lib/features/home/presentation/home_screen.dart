@@ -9,8 +9,6 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pushStatus = ref.watch(pushRegistrationStatusProvider);
-
     return ScreenScaffold(
       title: 'Ana Sayfa',
       actions: [
@@ -19,7 +17,7 @@ class HomeScreen extends ConsumerWidget {
             await ref.read(syncControllerProvider.notifier).sync();
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('EÅŸitleme tamamlandÄ±.')),
+                const SnackBar(content: Text('Eþitleme tamamlandý.')),
               );
             }
           },
@@ -28,36 +26,19 @@ class HomeScreen extends ConsumerWidget {
       ],
       child: ListView(
         children: [
-          if (pushStatus != null)
-            Card(
-              color: pushStatus.success ? Colors.green.shade50 : Colors.orange.shade50,
-              child: ListTile(
-                leading: Icon(
-                  pushStatus.success ? Icons.notifications_active : Icons.warning_amber_rounded,
-                  color: pushStatus.success ? Colors.green : Colors.orange,
-                ),
-                title: Text(pushStatus.success ? 'Push bildirimi hazÄ±r' : 'Push bildirimi hazÄ±r deÄŸil'),
-                subtitle: Text(
-                  pushStatus.tokenPreview == null
-                      ? pushStatus.message
-                      : '${pushStatus.message}\nToken: ${pushStatus.tokenPreview}',
-                ),
-                isThreeLine: pushStatus.tokenPreview != null,
-              ),
-            ),
           Card(
             child: ListTile(
               leading: const Icon(Icons.lock_outline),
-              title: const Text('Åžirket Åžifreleri'),
-              subtitle: const Text('Yetkili ÅŸirket ÅŸifrelerini gÃ¶rÃ¼ntÃ¼le'),
+              title: const Text('Þirket Þifreleri'),
+              subtitle: const Text('Yetkili þirket þifrelerini görüntüle'),
               onTap: () => openCompanySecrets(context),
             ),
           ),
           Card(
             child: ListTile(
               leading: const Icon(Icons.vpn_key_outlined),
-              title: const Text('Ã–zel Kasa'),
-              subtitle: const Text('KiÅŸisel ÅŸifre kasanÄ± yÃ¶net'),
+              title: const Text('Özel Kasa'),
+              subtitle: const Text('Kiþisel þifre kasaný yönet'),
               onTap: () => openPrivateSecrets(context),
             ),
           ),
@@ -65,7 +46,7 @@ class HomeScreen extends ConsumerWidget {
             child: ListTile(
               leading: const Icon(Icons.settings_outlined),
               title: const Text('Ayarlar'),
-              subtitle: const Text('Ã‡Ä±kÄ±ÅŸ, eÅŸitleme ve sÄ±fÄ±rlama iÅŸlemleri'),
+              subtitle: const Text('Çýkýþ, eþitleme ve sýfýrlama iþlemleri'),
               onTap: () => openSettings(context),
             ),
           ),

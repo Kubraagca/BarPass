@@ -73,7 +73,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     if (session == null) {
       setState(() {
-        _error = ref.read(sessionControllerProvider).errorMessage ?? 'GiriÅŸ baÅŸarÄ±sÄ±z oldu.';
+        _error = ref.read(sessionControllerProvider).errorMessage ?? 'Giriþ baþarýsýz oldu.';
       });
       return;
     }
@@ -102,10 +102,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pushStatus = ref.watch(pushRegistrationStatusProvider);
-
     return ScreenScaffold(
-      title: 'GiriÅŸ Yap',
+      title: 'Giriþ Yap',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -117,7 +115,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           TextField(
             controller: _passwordController,
             obscureText: true,
-            decoration: const InputDecoration(labelText: 'Åžifre'),
+            decoration: const InputDecoration(labelText: 'Þifre'),
           ),
           const SizedBox(height: 12),
           CheckboxListTile(
@@ -128,7 +126,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 _rememberPassword = value ?? false;
               });
             },
-            title: const Text('Åžifreyi bu cihazda hatÄ±rla'),
+            title: const Text('Þifreyi bu cihazda hatýrla'),
             controlAffinity: ListTileControlAffinity.leading,
           ),
           const SizedBox(height: 8),
@@ -137,25 +135,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(_error!, style: const TextStyle(color: Colors.red)),
             ),
-          if (pushStatus != null && !pushStatus.success)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                pushStatus.message,
-                style: const TextStyle(color: Colors.orange),
-              ),
-            ),
           FilledButton(
             onPressed: _submitting ? null : _submit,
-            child: Text(_submitting ? 'GiriÅŸ yapÄ±lÄ±yor...' : 'GiriÅŸ Yap'),
+            child: Text(_submitting ? 'Giriþ yapýlýyor...' : 'Giriþ Yap'),
           ),
           TextButton(
             onPressed: () => openRegister(context),
-            child: const Text('Hesap oluÅŸtur'),
+            child: const Text('Hesap oluþtur'),
           ),
           TextButton(
             onPressed: () => openCompanyApplication(context),
-            child: const Text('Åžirket sahibi olarak baÅŸvur'),
+            child: const Text('Þirket sahibi olarak baþvur'),
           ),
         ],
       ),

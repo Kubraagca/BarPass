@@ -1,27 +1,33 @@
 # Admin Panel
 
-React + Vite + TypeScript tabanlı admin panel.
+React + Vite + TypeScript tabanlı BarPass admin paneli.
 
 ## Kurulum
 
-```bash
-npm install
-cp .env.example .env
-npm run dev
-```
-
-PowerShell:
-
 ```powershell
-Copy-Item .env.example .env
+cd admin-panel
 npm install
 npm run dev
 ```
 
 ## Environment
 
+`admin-panel/.env`:
+
 ```env
 VITE_API_URL=http://localhost:3001
+```
+
+## Geliştirme
+
+```powershell
+npm run dev
+```
+
+## Build
+
+```powershell
+npm run build
 ```
 
 ## Sayfalar
@@ -32,12 +38,5 @@ VITE_API_URL=http://localhost:3001
 - Users
 - Add User
 - Company Secrets
-- Add/Edit Company Secret
 - Secret Permissions
 - Access Logs
-
-## Build
-
-```bash
-npm run build
-```
