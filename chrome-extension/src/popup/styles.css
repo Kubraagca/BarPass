@@ -1,0 +1,134 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6fb;
+  color: #1f2937;
+}
+
+.app {
+  width: 360px;
+  min-height: 480px;
+  padding: 16px;
+}
+
+.header h1,
+.card h2 {
+  margin: 0 0 8px;
+}
+
+.header p,
+#user-summary,
+.status,
+.secret-meta {
+  margin: 0;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 12px;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+.field {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.field span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+}
+
+button.secondary {
+  background: #475569;
+}
+
+button.danger {
+  background: #dc2626;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.between {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hidden {
+  display: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.secret-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.secret-card h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.secret-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.status {
+  margin-top: 12px;
+  min-height: 18px;
+}
+
+.hint {
+  margin: 0 0 10px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.debug-box {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  font-size: 12px;
+  color: #475569;
+  white-space: pre-wrap;
+}

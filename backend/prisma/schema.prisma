@@ -1,0 +1,386 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  COMPANY_ADMIN
+  EMPLOYEE
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  DISABLED
+}
+
+enum CompanyApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum SecretType {
+  COMPANY
+  PRIVATE
+}
+
+enum AuditAction {
+  CREATE
+  VIEW
+  COPY
+  AUTOFILL
+  UPDATE
+  DELETE
+  GRANT_PERMISSION
+  REVOKE_PERMISSION
+  RESET_VAULT
+}
+
+enum AuditPlatform {
+  MOBILE
+  ADMIN_PANEL
+  CHROME_EXTENSION
+  BACKEND_API
+  SYSTEM
+}
+
+enum VaultKdfAlgorithm {
+  ARGON2ID
+  PBKDF2
+  SCRYPT
+}
+
+enum NotificationProvider {
+  MOCK
+  FCM
+}
+
+enum NotificationDeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum DevicePlatform {
+  ANDROID
+  IOS
+}
+
+enum NotificationType {
+  USER_APPROVED
+  COMPANY_SECRET_UPDATED
+  COMPANY_SECRET_PERMISSION_GRANTED
+  COMPANY_SECRET_PERMISSION_REVOKED
+  TEST
+}
+
+model Company {
+  id            String                @id @default(cuid())
+  name          String                @db.VarChar(191)
+  slug          String                @unique @db.VarChar(191)
+  isActive      Boolean               @default(true) @map("is_active")
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+  departments   Department[]
+  users         User[]
+  secrets       CompanySecret[]
+  encryptionKey CompanyEncryptionKey?
+  auditLogs     SecretAccessLog[]
+  notificationDeliveries NotificationDelivery[]
+
+  @@map("companies")
+}
+
+model CompanyApplication {
+  id                 String                   @id @default(cuid())
+  companyName        String                   @map("company_name") @db.VarChar(191)
+  companyDomain      String?                  @map("company_domain") @db.VarChar(255)
+  applicantFullName  String                   @map("applicant_full_name") @db.VarChar(191)
+  applicantEmail     String                   @map("applicant_email") @db.VarChar(191)
+  applicantPhone     String?                  @map("applicant_phone") @db.VarChar(50)
+  passwordHash       String                   @map("password_hash") @db.VarChar(255)
+  notes              String?                  @db.VarChar(1000)
+  status             CompanyApplicationStatus @default(PENDING)
+  reviewedByUserId   String?                  @map("reviewed_by_user_id")
+  reviewedAt         DateTime?                @map("reviewed_at")
+  rejectionReason    String?                  @map("rejection_reason") @db.VarChar(500)
+  createdCompanyId   String?                  @map("created_company_id")
+  createdAdminUserId String?                  @map("created_admin_user_id")
+  createdAt          DateTime                 @default(now()) @map("created_at")
+  updatedAt          DateTime                 @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([applicantEmail])
+  @@map("company_applications")
+}
+
+model Department {
+  id        String   @id @default(cuid())
+  companyId String   @map("company_id")
+  name      String   @db.VarChar(100)
+  slug      String   @db.VarChar(191)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  company    Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  users      User[]
+  secretPermissions CompanySecretDepartmentPermission[]
+
+  @@unique([companyId, slug])
+  @@map("departments")
+}
+
+model CompanyEncryptionKey {
+  id                        String   @id @default(cuid())
+  companyId                 String   @unique @map("company_id")
+  encryptedKey              String   @map("encrypted_key") @db.LongText
+  iv                        String   @db.VarChar(255)
+  authTag                   String   @map("auth_tag") @db.VarChar(255)
+  algorithm                 String   @default("AES-256-GCM") @db.VarChar(50)
+  keyVersion                Int      @default(1) @map("key_version")
+  wrappedByMasterKeyVersion Int      @default(1) @map("wrapped_by_master_key_version")
+  createdAt                 DateTime @default(now()) @map("created_at")
+  updatedAt                 DateTime @updatedAt @map("updated_at")
+  company                   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@map("company_encryption_keys")
+}
+
+model User {
+  id                     String                    @id @default(cuid())
+  companyId              String?                   @map("company_id")
+  departmentId           String?                   @map("department_id")
+  firstName              String                    @map("first_name") @db.VarChar(100)
+  lastName               String                    @map("last_name") @db.VarChar(100)
+  email                  String                    @unique @db.VarChar(191)
+  passwordHash           String                    @map("password_hash") @db.VarChar(255)
+  role                   UserRole                  @default(EMPLOYEE)
+  status                 UserStatus                @default(PENDING)
+  mustChangePassword     Boolean                   @default(false) @map("must_change_password")
+  approvedByUserId       String?                   @map("approved_by_user_id")
+  approvedAt             DateTime?                 @map("approved_at")
+  lastLoginAt            DateTime?                 @map("last_login_at")
+  createdAt              DateTime                  @default(now()) @map("created_at")
+  updatedAt              DateTime                  @updatedAt @map("updated_at")
+  company                Company?                  @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  department             Department?               @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  approvedBy             User?                     @relation("UserApprovals", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  approvedUsers          User[]                    @relation("UserApprovals")
+  createdSecrets         CompanySecret[]           @relation("CompanySecretCreatedBy")
+  updatedSecrets         CompanySecret[]           @relation("CompanySecretUpdatedBy")
+  secretPermissions      CompanySecretPermission[] @relation("PermissionUser")
+  grantedSecretAccesses  CompanySecretPermission[] @relation("PermissionGrantedBy")
+  updatedSecretAccesses  CompanySecretPermission[] @relation("PermissionUpdatedBy")
+  grantedDepartmentSecretAccesses CompanySecretDepartmentPermission[] @relation("DepartmentPermissionGrantedBy")
+  updatedDepartmentSecretAccesses CompanySecretDepartmentPermission[] @relation("DepartmentPermissionUpdatedBy")
+  personalVault          PersonalVault?
+  privateSecrets         PrivateSecret[]
+  refreshTokens          RefreshToken[]
+  auditLogs              SecretAccessLog[]
+  notificationDevices    NotificationDevice[]
+  notificationDeliveries NotificationDelivery[]
+
+  @@unique([companyId, email])
+  @@index([companyId, role])
+  @@index([companyId, status])
+  @@map("users")
+}
+
+model RefreshToken {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  tokenHash   String   @unique @map("token_hash") @db.Char(64)
+  expiresAt   DateTime @map("expires_at")
+  revokedAt   DateTime? @map("revoked_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("refresh_tokens")
+}
+
+model CompanySecret {
+  id               String                    @id @default(cuid())
+  companyId        String                    @map("company_id")
+  createdByUserId  String                    @map("created_by_user_id")
+  updatedByUserId  String?                   @map("updated_by_user_id")
+  title            String                    @db.VarChar(191)
+  encryptedPayload String                    @map("encrypted_payload") @db.LongText
+  iv               String                    @db.VarChar(255)
+  authTag          String                    @map("auth_tag") @db.VarChar(255)
+  keyVersion       Int                       @default(1) @map("key_version")
+  url              String?                   @db.VarChar(2048)
+  domain           String?                   @db.VarChar(255)
+  useInExtension   Boolean                   @default(false) @map("use_in_extension")
+  version          Int                       @default(1)
+  deletedAt        DateTime?                 @map("deleted_at")
+  createdAt        DateTime                  @default(now()) @map("created_at")
+  updatedAt        DateTime                  @updatedAt @map("updated_at")
+  company          Company                   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdBy        User                      @relation("CompanySecretCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  updatedBy        User?                     @relation("CompanySecretUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+  permissions      CompanySecretPermission[]
+  departmentPermissions CompanySecretDepartmentPermission[]
+  auditLogs        SecretAccessLog[]
+
+  @@index([companyId, domain])
+  @@index([companyId, useInExtension])
+  @@index([companyId, deletedAt])
+  @@map("company_secrets")
+}
+
+model CompanySecretPermission {
+  id              String        @id @default(cuid())
+  companySecretId String        @map("company_secret_id")
+  userId          String        @map("user_id")
+  grantedByUserId String        @map("granted_by_user_id")
+  updatedByUserId String?       @map("updated_by_user_id")
+  isActive        Boolean       @default(true) @map("is_active")
+  grantedAt       DateTime      @default(now()) @map("granted_at")
+  revokedAt       DateTime?     @map("revoked_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  companySecret   CompanySecret @relation(fields: [companySecretId], references: [id], onDelete: Cascade)
+  user            User          @relation("PermissionUser", fields: [userId], references: [id], onDelete: Cascade)
+  grantedBy       User          @relation("PermissionGrantedBy", fields: [grantedByUserId], references: [id], onDelete: Restrict)
+  updatedBy       User?         @relation("PermissionUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([companySecretId, userId])
+  @@index([userId, isActive])
+  @@map("company_secret_permissions")
+}
+
+model CompanySecretDepartmentPermission {
+  id              String        @id @default(cuid())
+  companySecretId String        @map("company_secret_id")
+  departmentId    String        @map("department_id")
+  grantedByUserId String        @map("granted_by_user_id")
+  updatedByUserId String?       @map("updated_by_user_id")
+  isActive        Boolean       @default(true) @map("is_active")
+  grantedAt       DateTime      @default(now()) @map("granted_at")
+  revokedAt       DateTime?     @map("revoked_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  companySecret   CompanySecret @relation(fields: [companySecretId], references: [id], onDelete: Cascade)
+  department      Department    @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  grantedBy       User          @relation("DepartmentPermissionGrantedBy", fields: [grantedByUserId], references: [id], onDelete: Restrict)
+  updatedBy       User?         @relation("DepartmentPermissionUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([companySecretId, departmentId], map: "csdp_secret_department_uq")
+  @@index([departmentId, isActive], map: "csdp_department_active_idx")
+  @@map("company_secret_department_permissions")
+}
+
+model PrivateSecret {
+  id                String             @id @default(cuid())
+  userId            String             @map("user_id")
+  title             String             @db.VarChar(191)
+  domain            String?            @db.VarChar(255)
+  url               String?            @db.VarChar(2048)
+  encryptedUsername String             @map("encrypted_username") @db.LongText
+  encryptedPassword String             @map("encrypted_password") @db.LongText
+  encryptedNotes    String?            @map("encrypted_notes") @db.LongText
+  useInExtension    Boolean            @default(false) @map("use_in_extension")
+  version           Int                @default(1)
+  deletedAt         DateTime?          @map("deleted_at")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  auditLogs         SecretAccessLog[]
+
+  @@index([userId, updatedAt])
+  @@index([userId, deletedAt])
+  @@map("private_secrets")
+}
+
+model PersonalVault {
+  id           String            @id @default(cuid())
+  userId       String            @unique @map("user_id")
+  salt         String            @db.VarChar(255)
+  kdfAlgorithm VaultKdfAlgorithm @default(ARGON2ID) @map("kdf_algorithm")
+  kdfParams    Json?             @map("kdf_params")
+  version      Int               @default(1)
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("personal_vaults")
+}
+
+model SecretAccessLog {
+  id              String         @id @default(cuid())
+  companyId       String?        @map("company_id")
+  userId          String         @map("user_id")
+  companySecretId String?        @map("company_secret_id")
+  privateSecretId String?        @map("private_secret_id")
+  secretType      SecretType     @map("secret_type")
+  action          AuditAction
+  platform        AuditPlatform
+  ipAddress       String?        @map("ip_address") @db.VarChar(64)
+  userAgent       String?        @map("user_agent") @db.VarChar(512)
+  metadata        Json?
+  createdAt       DateTime       @default(now()) @map("created_at")
+  company         Company?       @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companySecret   CompanySecret? @relation(fields: [companySecretId], references: [id], onDelete: SetNull)
+  privateSecret   PrivateSecret? @relation(fields: [privateSecretId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, createdAt])
+  @@index([userId, createdAt])
+  @@index([companySecretId, createdAt])
+  @@index([privateSecretId, createdAt])
+  @@map("secret_access_logs")
+}
+
+model NotificationDevice {
+  id          String         @id @default(cuid())
+  userId      String         @map("user_id")
+  token       String         @unique @db.VarChar(512)
+  platform    DevicePlatform
+  deviceName  String?        @map("device_name") @db.VarChar(191)
+  appVersion  String?        @map("app_version") @db.VarChar(50)
+  isActive    Boolean        @default(true) @map("is_active")
+  lastSeenAt  DateTime       @default(now()) @map("last_seen_at")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries  NotificationDelivery[]
+
+  @@index([userId, isActive])
+  @@map("notification_devices")
+}
+
+model NotificationDelivery {
+  id               String                     @id @default(cuid())
+  userId           String                     @map("user_id")
+  companyId        String?                    @map("company_id")
+  deviceId         String?                    @map("device_id")
+  type             NotificationType
+  provider         NotificationProvider       @default(MOCK)
+  status           NotificationDeliveryStatus @default(PENDING)
+  title            String                     @db.VarChar(191)
+  body             String                     @db.VarChar(512)
+  data             Json?
+  providerResponse Json?                      @map("provider_response")
+  failureReason    String?                    @map("failure_reason") @db.VarChar(512)
+  sentAt           DateTime?                  @map("sent_at")
+  createdAt        DateTime                   @default(now()) @map("created_at")
+  updatedAt        DateTime                   @updatedAt @map("updated_at")
+  user             User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company          Company?                   @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  device           NotificationDevice?        @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([companyId, createdAt])
+  @@index([deviceId, createdAt])
+  @@index([status, createdAt])
+  @@map("notification_deliveries")
+}

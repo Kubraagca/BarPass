@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BarPass Teknik Proje Raporu</title>
+    <style>
+      :root {
+        --bg: #f4f7fb;
+        --card: #ffffff;
+        --text: #1f2937;
+        --muted: #4b5563;
+        --line: #dbe3ef;
+        --primary: #1d4ed8;
+        --secondary: #0f766e;
+        --accent: #7c3aed;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Segoe UI", Arial, sans-serif;
+        line-height: 1.65;
+      }
+
+      .container {
+        width: min(1180px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 32px 0 64px;
+      }
+
+      .cover,
+      .toc,
+      .section {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: 0 14px 40px rgba(15, 23, 42, 0.06);
+        padding: 28px 32px;
+        margin-bottom: 22px;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .meta span {
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        background: #eef4ff;
+        color: var(--primary);
+        border: 1px solid #d8e5ff;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0 0 14px;
+        line-height: 1.25;
+      }
+
+      h1 {
+        font-size: clamp(30px, 4vw, 42px);
+      }
+
+      h2 {
+        font-size: 27px;
+        color: var(--primary);
+        margin-bottom: 16px;
+      }
+
+      h3 {
+        font-size: 20px;
+        color: var(--secondary);
+        margin-top: 22px;
+      }
+
+      h4 {
+        font-size: 16px;
+        color: var(--accent);
+        margin-top: 18px;
+      }
+
+      p,
+      li {
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      strong {
+        color: var(--text);
+      }
+
+      code {
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 0.94em;
+        background: #eef2f7;
+        border-radius: 6px;
+        padding: 2px 7px;
+        color: #111827;
+      }
+
+      pre {
+        overflow-x: auto;
+        margin: 16px 0;
+        padding: 16px;
+        border-radius: 14px;
+        background: #0f172a;
+        color: #e5eefc;
+      }
+
+      pre code {
+        background: transparent;
+        color: inherit;
+        padding: 0;
+      }
+
+      .toc ol {
+        margin: 0;
+        padding-left: 22px;
+        columns: 2;
+        column-gap: 32px;
+      }
+
+      .toc li {
+        margin-bottom: 8px;
+      }
+
+      .toc a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .toc a:hover {
+        color: var(--primary);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #f9fbfe;
+        padding: 18px;
+      }
+
+      .timeline {
+        border-left: 2px solid #c8d4ea;
+        padding-left: 20px;
+        margin-top: 10px;
+      }
+
+      .timeline-item {
+        position: relative;
+        margin-bottom: 22px;
+      }
+
+      .timeline-item::before {
+        content: "";
+        position: absolute;
+        left: -28px;
+        top: 8px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--primary);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+      }
+
+      th,
+      td {
+        border: 1px solid var(--line);
+        padding: 12px 14px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #f1f6fd;
+        color: var(--text);
+      }
+
+      .footer {
+        text-align: center;
+        color: #6b7280;
+        font-size: 14px;
+        margin-top: 8px;
+      }
+
+      @media (max-width: 860px) {
+        .container {
+          width: min(100% - 20px, 1180px);
+          padding-top: 20px;
+        }
+
+        .cover,
+        .toc,
+        .section {
+          padding: 22px;
+        }
+
+        .toc ol {
+          columns: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <section class="cover">
+        <div class="meta">
+          <span>BarPass</span>
+          <span>Teknik Proje Raporu</span>
+          <span>Backend Odaklı Dokümantasyon</span>
+          <span>REST API Mimarisi</span>
+        </div>
+        <h1>BarPass Projesi Teknik Geliştirme ve Sistem Mimarisi Raporu</h1>
+        <p>
+          Bu doküman, BarPass projesinin mimarisini, backend merkezli işleyişini, çok istemcili
+          haberleşme modelini, veri güvenliği yaklaşımını ve geliştirilen altyapıları teknik
+          seviyede özetlemek amacıyla hazırlanmıştır.
+        </p>
+        <p>
+          Raporun amacı, projeyi daha sonra devralacak bir geliştiricinin veya teknik kararları
+          inceleyecek bir ekibin; sistemin hangi bileşenlerden oluştuğunu, hangi teknolojilerin neden
+          seçildiğini, verinin sistem içinde nasıl aktığını ve güvenlik kararlarının hangi noktada
+          uygulandığını tek doküman üzerinden anlayabilmesini sağlamaktır.
+        </p>
+      </section>
+
+      <section class="toc">
+        <h2>İçindekiler</h2>
+        <ol>
+          <li><a href="#genel-tanim">Proje Tanımı ve Kapsam</a></li>
+          <li><a href="#hedefler">Fonksiyonel ve Teknik Hedefler</a></li>
+          <li><a href="#genel-mimari">Genel Sistem Mimarisi</a></li>
+          <li><a href="#monorepo">Monorepo Organizasyonu</a></li>
+          <li><a href="#backend-stack">Backend Teknoloji Yığını</a></li>
+          <li><a href="#backend-foundation">Backend Temel Kurulumu</a></li>
+          <li><a href="#api-prensipleri">REST API Tasarım Prensipleri</a></li>
+          <li><a href="#schema">Veritabanı ve Prisma Şema Tasarımı</a></li>
+          <li><a href="#tenant">Çok Firmalı Veri İzolasyonu</a></li>
+          <li><a href="#auth">Kimlik Doğrulama ve Oturum Yönetimi</a></li>
+          <li><a href="#company-encryption">Firma Bazlı Şifreleme Altyapısı</a></li>
+          <li><a href="#private-vault">Private Vault Modülü</a></li>
+          <li><a href="#sync">Sync ve İstemci Veri Akışı</a></li>
+          <li><a href="#notifications">Bildirim Altyapısı ve FCM</a></li>
+          <li><a href="#clients">İstemci Uygulamalar ile Entegrasyon</a></li>
+          <li><a href="#gelistirme-sirasi">Geliştirme Sırası</a></li>
+          <li><a href="#sonuc">Sonuç</a></li>
+        </ol>
+      </section>
+
+      <section class="section" id="genel-tanim">
+        <h2>1. Proje Tanımı ve Kapsam</h2>
+        <p>
+          BarPass, şirket içinde kullanılan ortak hesapların ve kullanıcılara ait özel kayıtların
+          güvenli biçimde saklanması, yetkiye göre gösterilmesi ve farklı istemciler üzerinden
+          kullanılabilmesi amacıyla geliştirilen çok firmalı bir password vault sistemidir.
+        </p>
+        <ul>
+          <li><strong>Backend API:</strong> iş kuralları, güvenlik, veri erişimi ve entegrasyon merkezi</li>
+          <li><strong>React Admin Panel:</strong> kullanıcı, şirket ve secret yönetim arayüzü</li>
+          <li><strong>Flutter Mobil Uygulama:</strong> personel erişimi, sync, private vault ve mobil kullanım</li>
+          <li><strong>Chrome Extension:</strong> bilgisayardaki Chrome içinde domain bazlı secret kullanımı</li>
+        </ul>
+      </section>
+
+      <section class="section" id="hedefler">
+        <h2>2. Fonksiyonel ve Teknik Hedefler</h2>
+        <h3>2.1 Fonksiyonel Hedefler</h3>
+        <ul>
+          <li>Birden fazla firmanın aynı sistemde birbirinden izole çalışabilmesi</li>
+          <li>Şirket secret’larının yalnız yetkili personele gösterilmesi</li>
+          <li>Admin tarafından kullanıcı onayı, personel oluşturma ve secret yetki yönetimi yapılabilmesi</li>
+          <li>Kullanıcıların kendi private vault kayıtlarını saklayabilmesi</li>
+          <li>Mobil uygulama ve Chrome Extension’ın aynı backend ile senkronize çalışabilmesi</li>
+        </ul>
+        <h3>2.2 Teknik Hedefler</h3>
+        <ul>
+          <li>JSON tabanlı ve Postman ile test edilebilir REST API sağlanması</li>
+          <li>Login şifrelerinin hash olarak tutulması</li>
+          <li>Company secret verilerinin encrypted biçimde saklanması</li>
+          <li>Private vault verilerinin backend tarafından çözülemeyecek şekilde saklanması</li>
+          <li>Log ve notification altyapısının merkezi backend içinde yönetilmesi</li>
+        </ul>
+      </section>
+
+      <section class="section" id="genel-mimari">
+        <h2>3. Genel Sistem Mimarisi</h2>
+        <p>
+          Sistem, backend merkezli çok istemcili bir mimari ile tasarlanmıştır. Admin panel, mobil
+          uygulama ve Chrome Extension kendi aralarında doğrudan iletişim kurmaz; tüm veri akışı ve
+          güvenlik kontrolleri backend üzerinden yürütülür. Bu yaklaşım, hem iş kurallarının tek
+          yerde toplanmasını hem de tüm istemcilerin aynı veri modelini kullanmasını sağlar.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Bileşen</th>
+              <th>Teknoloji</th>
+              <th>Sorumluluk</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Backend</td>
+              <td>Node.js, TypeScript, Express, Prisma, MySQL</td>
+              <td>Auth, tenant scope, encryption, sync, log, notification, REST API</td>
+            </tr>
+            <tr>
+              <td>Admin Panel</td>
+              <td>React, Vite, TypeScript</td>
+              <td>Yönetim işlemleri, kullanıcı ve secret yönetimi</td>
+            </tr>
+            <tr>
+              <td>Mobil Uygulama</td>
+              <td>Flutter</td>
+              <td>Personel erişimi, local cache, private vault, push ile sync</td>
+            </tr>
+            <tr>
+              <td>Chrome Extension</td>
+              <td>Manifest V3, JavaScript</td>
+              <td>Domain eşleşmesi, autofill, tarayıcı içi secret kullanımı</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>3.1 Bileşenler Arası Haberleşme</h3>
+        <ul>
+          <li><strong>Admin Panel → Backend:</strong> kullanıcı onayı, secret oluşturma, yetki verme, log görüntüleme</li>
+          <li><strong>Mobil Uygulama → Backend:</strong> login, sync, private vault metadata ve encrypted kayıtlar</li>
+          <li><strong>Chrome Extension → Backend:</strong> login, sync, domain bazlı kullanılabilir kayıtların alınması</li>
+          <li><strong>Backend → MySQL:</strong> kalıcı veri saklama, yetki ve log kayıtları</li>
+          <li><strong>Backend → FCM:</strong> mobil cihaza push notification ile olay bildirimi</li>
+        </ul>
+
+        <h3>3.2 Veri Akışının Genel Mantığı</h3>
+        <p>
+          Admin panelden yapılan bir işlem önce backend’e ulaşır, backend bu işlemi doğrular, tenant
+          ve rol kontrolü yapar, veritabanını günceller ve gerekiyorsa mobil kullanıcıya bildirim
+          gönderir. Mobil uygulama veya extension daha sonra sync endpoint’leri üzerinden güncel veriyi
+          çekerek kendi görünümünü yeniler.
+        </p>
+      </section>
+
+      <section class="section" id="monorepo">
+        <h2>4. Monorepo Organizasyonu</h2>
+        <pre><code>BarPass/
+├─ backend/
+├─ admin-panel/
+├─ mobile_app/
+├─ chrome-extension/
+└─ docs/</code></pre>
+        <ul>
+          <li>Bileşenlerin aynı ürün bağlamında birlikte geliştirilmesi</li>
+          <li>Dokümantasyonun ve test verilerinin tek depoda tutulması</li>
+          <li>Backend ile istemci uygulamaların aynı veri modeli etrafında ilerlemesi</li>
+        </ul>
+      </section>
+
+      <section class="section" id="backend-stack">
+        <h2>5. Backend Teknoloji Yığını</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Node.js</h3>
+            <p>REST API sunucusunun çalışma ortamı olarak kullanılmıştır.</p>
+          </div>
+          <div class="card">
+            <h3>TypeScript</h3>
+            <p>Tip güvenliği ve modüler bakım kolaylığı sağladığı için tercih edilmiştir.</p>
+          </div>
+          <div class="card">
+            <h3>Express</h3>
+            <p>Route, middleware ve controller organizasyonunu sade biçimde kurmak için kullanılmıştır.</p>
+          </div>
+          <div class="card">
+            <h3>Prisma</h3>
+            <p>Şema yönetimi, migration ve tip güvenli veri erişimi için kullanılmıştır.</p>
+          </div>
+          <div class="card">
+            <h3>MySQL</h3>
+            <p>İlişkisel veri modeli ve çok modüllü yapı için uygun kalıcı veritabanı çözümüdür.</p>
+          </div>
+          <div class="card">
+            <h3>Zod</h3>
+            <p>Request body ve query validation katmanı için kullanılmıştır.</p>
+          </div>
+          <div class="card">
+            <h3>bcrypt</h3>
+            <p>Login parolalarının geri döndürülemez hash olarak saklanması için kullanılmıştır.</p>
+          </div>
+          <div class="card">
+            <h3>AES-256-GCM</h3>
+            <p>Company secret verilerinin authenticated encryption ile korunması için kullanılmıştır.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="backend-foundation">
+        <h2>6. Backend Temel Kurulumu</h2>
+        <pre><code>backend/
+  src/
+    app.ts
+    server.ts
+    config/
+      env.ts
+      prisma.ts
+    middlewares/
+      errorHandler.ts
+      notFoundHandler.ts
+    routes/
+      health.routes.ts
+    utils/
+      ApiError.ts
+  prisma/
+    schema.prisma</code></pre>
+        <ul>
+          <li><code>helmet</code>: güvenlik başlıkları</li>
+          <li><code>cors</code>: istemci erişim kontrolü</li>
+          <li><code>express.json()</code>: JSON body işleme</li>
+          <li><code>morgan</code>: HTTP istek loglama</li>
+        </ul>
+      </section>
+
+      <section class="section" id="api-prensipleri">
+        <h2>7. REST API Tasarım Prensipleri</h2>
+        <ul>
+          <li>Tüm endpoint’ler JSON request/response formatı kullanır.</li>
+          <li>Hatalar merkezi error handler üzerinden standart JSON döner.</li>
+          <li>Route yapıları kaynak odaklı ve okunabilir tutulur.</li>
+          <li>Kimlik doğrulama ve rol kontrolleri middleware ile merkezileştirilir.</li>
+          <li>Validation controller içinde değil, request girişinde yapılır.</li>
+        </ul>
+        <pre><code>{
+  "error": {
+    "message": "Route not found: GET /unknown",
+    "code": "NOT_FOUND"
+  }
+}</code></pre>
+      </section>
+
+      <section class="section" id="schema">
+        <h2>8. Veritabanı ve Prisma Şema Tasarımı</h2>
+        <ul>
+          <li><code>Company</code>, <code>Department</code>, <code>User</code></li>
+          <li><code>RefreshToken</code></li>
+          <li><code>CompanyEncryptionKey</code>, <code>CompanySecret</code>, <code>CompanySecretPermission</code></li>
+          <li><code>PersonalVault</code>, <code>PrivateSecret</code></li>
+          <li><code>SecretAccessLog</code></li>
+          <li><code>NotificationDevice</code>, <code>NotificationDelivery</code></li>
+        </ul>
+        <p>
+          Bu yapı, kullanıcı, tenant, secret, permission, sync ve notification akışlarını aynı veri
+          modelinde tutarlı biçimde temsil etmektedir.
+        </p>
+      </section>
+
+      <section class="section" id="tenant">
+        <h2>9. Çok Firmalı Veri İzolasyonu</h2>
+        <ul>
+          <li>Her kullanıcı bir <code>companyId</code> ile firmaya bağlanır.</li>
+          <li><code>COMPANY_ADMIN</code> yalnız kendi şirketi üzerinde işlem yapabilir.</li>
+          <li><code>SUPER_ADMIN</code> sistem genelinde yönetim yetkisine sahiptir.</li>
+          <li>Secret erişiminde hem tenant hem permission kontrolü birlikte uygulanır.</li>
+        </ul>
+      </section>
+
+      <section class="section" id="auth">
+        <h2>10. Kimlik Doğrulama ve Oturum Yönetimi</h2>
+        <ul>
+          <li>Login şifreleri düz metin tutulmaz, <code>bcrypt</code> ile hash’lenir.</li>
+          <li><code>passwordHash</code> hiçbir response içinde dönmez.</li>
+          <li>Refresh token’lar hash olarak saklanır.</li>
+          <li>Oturum modeli <code>JWT access token + refresh token</code> yapısına dayanır.</li>
+        </ul>
+        <p>
+          Bu yapı, mobil uygulama, admin panel ve extension gibi farklı istemcilerin aynı kimlik
+          doğrulama omurgasını kullanabilmesini sağlar.
+        </p>
+      </section>
+
+      <section class="section" id="company-encryption">
+        <h2>11. Firma Bazlı Şifreleme Altyapısı</h2>
+        <p>
+          Company secret verileri veritabanında düz metin tutulmaz. Her firma için ayrı bir company
+          key üretilir; bu key sunucudaki <code>MASTER_SERVER_KEY</code> ile şifrelenerek saklanır.
+          Secret payload ise çözülmüş company key ile <code>AES-256-GCM</code> kullanılarak encrypt edilir.
+        </p>
+        <ol>
+          <li>Her company için rastgele encryption key üretilir.</li>
+          <li>Bu key <code>MASTER_SERVER_KEY</code> ile korunur.</li>
+          <li>Şirket secret’ı company key ile encrypt edilerek veritabanına yazılır.</li>
+          <li>Yetkili kullanıcıya gösterileceği anda backend tarafında decrypt edilir.</li>
+        </ol>
+      </section>
+
+      <section class="section" id="private-vault">
+        <h2>12. Private Vault Modülü</h2>
+        <p>
+          Private vault kayıtları backend tarafından çözülemeyecek şekilde tasarlanmıştır. Backend
+          sadece encrypted payload saklar; çözme işlemi istemci tarafında, kullanıcının master password’ü
+          ile yapılır.
+        </p>
+        <ul>
+          <li>Master password backend’e gönderilmez.</li>
+          <li>Admin private secret içeriğini göremez.</li>
+          <li>Backend private secret decrypt işlemi yapmaz.</li>
+          <li>Mobil uygulama ve extension aynı encrypted kayıt mantığını kullanır.</li>
+        </ul>
+      </section>
+
+      <section class="section" id="sync">
+        <h2>13. Sync ve İstemci Veri Akışı</h2>
+        <p>
+          Mobil uygulama ve Chrome Extension aynı veriyi aynı biçimde kullanmaz. Bu nedenle iki ayrı
+          sync endpoint geliştirilmiştir.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Endpoint</th>
+              <th>İstemci</th>
+              <th>Davranış</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>GET /sync/mobile</code></td>
+              <td>Flutter Mobil</td>
+              <td>Yetkili company secret’ları ve encrypted private kayıtları döner; local encrypted cache için kullanılır.</td>
+            </tr>
+            <tr>
+              <td><code>GET /sync/extension</code></td>
+              <td>Chrome Extension</td>
+              <td>Extension’da kullanılabilecek, domain ve <code>useInExtension</code> bilgisi uygun kayıtları döner.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Push notification veri taşımaz; yalnızca mobil uygulamaya “değişiklik oldu” bilgisini verir.
+          Güncel veri her zaman sync endpoint’inden çekilir.
+        </p>
+      </section>
+
+      <section class="section" id="notifications">
+        <h2>14. Bildirim Altyapısı ve FCM</h2>
+        <p>
+          Mobil bildirim altyapısı, <code>NotificationDevice</code> ve <code>NotificationDelivery</code>
+          modelleri üzerine kurulmuştur. Mobil uygulama önce Firebase üzerinden bir cihaz token’ı alır,
+          sonra bu token backend’e kaydedilir. Backend ilgili bir olay oluştuğunda bu token’a bildirim
+          göndermek için FCM kullanır.
+        </p>
+        <h3>14.1 FCM Nedir</h3>
+        <p>
+          FCM, <strong>Firebase Cloud Messaging</strong> servisidir. Backend mobil cihaza doğrudan
+          push notification göndermez; bildirimi FCM’e iletir, FCM de ilgili Android cihaza teslim eder.
+        </p>
+        <h3>14.2 Bildirim Akışı</h3>
+        <ol>
+          <li>Mobil uygulama Firebase’den FCM token alır.</li>
+          <li>Mobil uygulama token’ı backend’e <code>/me/notification-devices</code> ile kaydeder.</li>
+          <li>Admin panelde yetki verme, secret güncelleme veya kullanıcı onayı gibi bir olay oluşur.</li>
+          <li>Backend ilgili kullanıcıyı bulur ve aktif cihaz token’ına FCM üzerinden bildirim yollar.</li>
+          <li>Mobil uygulama bildirimi alır ve arka planda <code>/sync/mobile</code> çağırarak veriyi günceller.</li>
+        </ol>
+        <h3>14.3 Neden Mobilde Var, Extension’da Yok</h3>
+        <p>
+          Push notification yalnızca mobil istemci için tasarlanmıştır. Chrome Extension arka planda
+          sürekli push dinlemek yerine açıldığında veya kullanıcı sync istediğinde backend’den veri çeker.
+        </p>
+      </section>
+
+      <section class="section" id="clients">
+        <h2>15. İstemci Uygulamalar ile Entegrasyon</h2>
+        <h3>15.1 Admin Panel</h3>
+        <p>
+          Admin panel, kullanıcı onayı, personel oluşturma, company secret yönetimi ve log görüntüleme
+          işlemleri için backend ile REST API üzerinden haberleşir. İş kuralları panel içinde değil,
+          backend tarafında uygulanır.
+        </p>
+
+        <h3>15.2 Mobil Uygulama</h3>
+        <p>
+          Mobil uygulama kullanıcı login işlemi, sync, private vault metadata gönderimi, encrypted
+          private kayıt saklama ve push notification alma işlemleri için backend ile haberleşir.
+          Kullanıcıya gösterilen güncel veri <code>/sync/mobile</code> üzerinden gelir.
+        </p>
+
+        <h3>15.3 Chrome Extension</h3>
+        <p>
+          Chrome Extension telefonda değil, bilgisayardaki Chrome tarayıcısında çalışır. Extension
+          backend’e login olur, <code>/sync/extension</code> ile veriyi çeker ve kullanıcının bulunduğu
+          web sayfasının domain bilgisini kontrol ederek uygun secret’ları doldurma seçeneği sunar.
+        </p>
+        <ul>
+          <li>Company secret kayıtları backend tarafından yetkiye göre hazırlanır.</li>
+          <li>Private vault kayıtları encrypted gelir; çözme işlemi extension içinde master password ile yapılır.</li>
+          <li><code>useInExtension = true</code> olmayan kayıtlar extension tarafında kullanılmaz.</li>
+        </ul>
+      </section>
+
+      <section class="section" id="gelistirme-sirasi">
+        <h2>16. Geliştirme Sırası</h2>
+        <div class="timeline">
+          <div class="timeline-item">
+            <h3>1. Monorepo yapısı</h3>
+            <p>Backend, admin panel, mobil uygulama, extension ve docs klasörleri oluşturuldu.</p>
+          </div>
+          <div class="timeline-item">
+            <h3>2. Backend foundation</h3>
+            <p>Express, TypeScript, Prisma, middleware ve error handler katmanı kuruldu.</p>
+          </div>
+          <div class="timeline-item">
+            <h3>3. Veritabanı ve auth</h3>
+            <p>Prisma şeması, kullanıcı modeli ve JWT tabanlı auth akışı geliştirildi.</p>
+          </div>
+          <div class="timeline-item">
+            <h3>4. Çok firmalı secret yönetimi</h3>
+            <p>Company encryption, company secrets ve permission modülleri tamamlandı.</p>
+          </div>
+          <div class="timeline-item">
+            <h3>5. Private vault ve sync</h3>
+            <p>Client-side encrypted private vault yaklaşımına uygun backend ve sync endpoint’leri geliştirildi.</p>
+          </div>
+          <div class="timeline-item">
+            <h3>6. Notification ve istemciler</h3>
+            <p>FCM destekli mobil bildirim altyapısı, admin panel, mobil uygulama ve extension entegrasyonu tamamlandı.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sonuc">
+        <h2>17. Sonuç</h2>
+        <p>
+          BarPass, backend merkezli tasarlanmış çok firmalı bir password vault sistemidir. Projede
+          tenant izolasyonu, rol bazlı yetkilendirme, company secret encryption, private vault ayrımı,
+          mobil sync, Chrome Extension entegrasyonu ve FCM tabanlı bildirim akışı birlikte ele alınmıştır.
+        </p>
+        <p>
+          Bu rapor, projeyi devralacak bir teknik ekip için sistemin ana bileşenlerini, veri akışını
+          ve mimari kararlarını gereksiz tekrar içermeden özetleyen referans doküman olarak kullanılabilir.
+        </p>
+      </section>
+
+      <div class="footer">
+        BarPass Teknik Proje Raporu · Resmi backend odaklı dokümantasyon çıktısı
+      </div>
+    </div>
+  </body>
+</html>

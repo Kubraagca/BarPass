@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BarPass</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <h1>BarPass</h1>
+        <p id="current-domain">Aktif domain yükleniyor...</p>
+      </header>
+
+      <section class="card" id="config-card">
+        <label class="field">
+          <span>API URL</span>
+          <input id="api-url" type="url" placeholder="http://localhost:3001" />
+        </label>
+        <button id="save-config" class="secondary">Kaydet</button>
+      </section>
+
+      <section class="card" id="login-card">
+        <h2>Giriş</h2>
+        <label class="field">
+          <span>E-posta</span>
+          <input id="email" type="email" />
+        </label>
+        <label class="field">
+          <span>Şifre</span>
+          <input id="password" type="password" />
+        </label>
+        <button id="login-button">Giriş yap</button>
+      </section>
+
+      <section class="card hidden" id="session-card">
+        <div class="row between">
+          <div>
+            <h2>Oturum</h2>
+            <p id="user-summary">-</p>
+          </div>
+          <button id="logout-button" class="danger">Çıkış</button>
+        </div>
+        <div class="row">
+          <button id="sync-button">Eşitle</button>
+        </div>
+      </section>
+
+      <section class="card hidden" id="vault-card">
+        <h2>Özel Kasa</h2>
+        <label class="field">
+          <span>Ana Şifre</span>
+          <input id="master-password" type="password" />
+        </label>
+        <p class="hint">Bir kez açınca bu tarayıcıda yerelde hatırlanır.</p>
+        <button id="unlock-button" class="secondary">Aç</button>
+      </section>
+
+      <section class="card hidden" id="matches-card">
+        <h2>Eşleşen Kayıtlar</h2>
+        <div id="matches-list" class="list"></div>
+        <div id="match-debug" class="debug-box"></div>
+      </section>
+
+      <p id="status" class="status"></p>
+    </main>
+    <script type="module" src="./popup.js"></script>
+  </body>
+</html>
